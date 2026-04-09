@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cine Rodrigo - Oficial</title>
+    <style>
+        body { background: #000; color: #fff; font-family: sans-serif; margin: 0; overflow-x: hidden; }
+        header { text-align: center; padding: 15px; background: #111; border-bottom: 2px solid #e50914; sticky: top; }
+        h1 { color: #e50914; margin: 0; font-size: 22px; text-transform: uppercase; }
+        
+        .container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 15px; }
+        .card { background: #141414; border-radius: 8px; overflow: hidden; border: 1px solid #333; display: flex; flex-direction: column; }
+        .card img { width: 100%; height: 220px; object-fit: cover; background: #222; }
+        .card h3 { font-size: 13px; padding: 10px; margin: 0; height: 35px; overflow: hidden; }
+        
+        .btn-play { width: 100%; padding: 12px; background: #e50914; border: none; color: #fff; font-weight: bold; cursor: pointer; }
+
+        /* Player flutuante estilo App */
+        #videoOverlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95); display: none; z-index: 1000;
+        }
+        .player-content { position: relative; width: 100%; top: 20%; }
+        iframe { width: 100%; height: 250px; border: none; }
+        .close-btn { 
+            background: #e50914; color: white; border: none; padding: 10px 20px;
+            font-weight: bold; position: absolute; top: -50px; right: 10px; border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🎬 Cine Rodrigo</h1>
+</header>
+
+<div class="container" id="lista">
+    <div class="card" style="border-color: #e50914;">
+        <img src="https://img.youtube.com/vi/qVunXW_YfO0/0.jpg">
+        <h3>A Noite dos Mortos Vivos (Completo)</h3>
+        <button class="btn-play" onclick="abrirPlayer('qVunXW_YfO0')">▶ ASSISTIR</button>
+    </div>
+
+    <div class="card" style="border-color: #e50914;">
+        <img src="https://img.youtube.com/vi/Lp5fN6XvT-g/0.jpg">
+        <h3>O Massacre da Serra Elétrica (Clássico)</h3>
+        <button class="btn-play" onclick="abrirPlayer('Lp5fN6XvT-g')">▶ ASSISTIR</button>
+    </div>
+</div>
+
+<div id="videoOverlay">
+    <div class="player-content">
+        <button class="close-btn" onclick="fecharPlayer()">FECHAR X</button>
+        <div id="playerYoutube"></div>
+    </div>
+</div>
+
+<script>
+    const API_KEY = "1fe79bd560fe1a17c8fcf85d14217477";
+    const IMG_TMDB = "https://image.tmdb.org/t/p/w500";
+
+    // Função para abrir o vídeo dentro do App
+    function abrirPlayer(idVideo) {
+        const overlay = document.getElementById('videoOverlay');
+        const playerDiv = document.getElementById('playerYoutube');
+        
+        // Inserindo o iframe do YouTube
+        playerDiv.innerHTML = `<iframe src="https://www.youtube.com/embed/${idVideo}?autoplay=1" allowfullscreen></iframe>`;
+        overlay.style.display = 'block';
+    }
+
+    function fecharPlayer() {
+        const overlay = document.getElementById('videoOverlay');
+        const playerDiv = document.getElementById('playerYoutube');
+        playerDiv.innerHTML = ''; // Para o som quando fecha
+        overlay.style.display = 'none';
+    }
+
+    // Carregar vitrine da API (TMDB)
+    async function carregarTMDB() {
+        try {
+            const res = await fetch(`https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}&language=pt-BR`);
+            const data = await res.json();
+            const lista = document.getElementById('lista');
+
+            data.results.forEach(f => {
+                if(f.poster_path) {
+                    lista.innerHTML += `
+                        <div class="card">
+                            <img src="${IMG_TMDB + f.poster_path}">
+                            <h3>${f.title}</h3>
+                            <button class="btn-play" style="background:#333" onclick="alert('Este título requer conta Premium')">INDISPONÍVEL</button>
+                        </div>
+                    `;
+                }
+            });
+        } catch (e) { console.log("Erro API"); }
+    }
+
+    carregarTMDB();
+</script>
+
+</body>
+</html>
